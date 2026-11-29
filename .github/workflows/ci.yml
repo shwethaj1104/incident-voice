@@ -1,0 +1,38 @@
+name: IncidentVoice checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      intentional_failure:
+        description: Exercise the incident investigation demo
+        required: false
+        default: 'false'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:8.0
+        ports: ['27017:27017']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: pip install -r requirements.lock
+      - run: npm ci
+      - run: ruff check apps tests scripts
+      - run: pytest -q
+      - run: npm run lint && npm run build && npm test
+      - name: Deliberate regression exercise
+        if: inputs.intentional_failure == 'true'
+        run: python -c 'raise AssertionError("Intentional PulseAPI regression exercise; running app is unchanged")'
+      - name: Reject tracked credentials
+        run: python scripts/check_secrets.py
