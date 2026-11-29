@@ -60,10 +60,6 @@ export function App({ metals = false }: { metals?: boolean }) {
             <History size={18} />
             Investigations
           </button>
-          <button className="nav-item" onClick={() => setPanel("connections")}>
-            <Settings2 size={18} />
-            Connections
-          </button>
         </nav>
         <div className="nav-label">APPLICATIONS</div>
         <a
@@ -101,10 +97,6 @@ export function App({ metals = false }: { metals?: boolean }) {
             <strong>{metals ? "Metals lab" : "Investigation room"}</strong>
           </div>
           <div className="top-actions">
-            <span className="local-tag">
-              <span className="status-dot" />
-              LOCAL LAB
-            </span>
             <button
               className="icon-button"
               onClick={() => setDark((v) => !v)}

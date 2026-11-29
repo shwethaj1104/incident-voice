@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   AudioLines,
   Check,
+  Circle,
   ChevronDown,
   ChevronRight,
   Gem,
@@ -34,6 +35,7 @@ import {
   Empty,
   Modal,
   Pill,
+  SelectField,
 } from "../../../../../packages/design-system";
 import { api, json } from "../../api";
 
@@ -68,6 +70,10 @@ export default function Metals({
   const [rowError, setRowError] = useState("");
   const [deleting, setDeleting] = useState<Draft | null>(null);
   const [activityOpen, setActivityOpen] = useState(true);
+  const [ciOpen, setCiOpen] = useState(false);
+  const [dispatching, setDispatching] = useState(false);
+  const [dispatchError, setDispatchError] = useState("");
+  const [dispatchSuccess, setDispatchSuccess] = useState(false);
   const drafts = useQuery({
     queryKey: ["drafts"],
     queryFn: () => api<Draft[]>("/pulse/api/drafts"),
@@ -167,6 +173,19 @@ export default function Metals({
       setSaving(false);
     }
   }
+  async function dispatchWorkflow() {
+    if (dispatching) return;
+    setDispatching(true);
+    setDispatchError("");
+    try {
+      await api("/api/github/dispatch", { method: "POST" });
+      setDispatchSuccess(true);
+    } catch (error) {
+      setDispatchError((error as Error).message);
+    } finally {
+      setDispatching(false);
+    }
+  }
   async function remove() {
     if (!deleting) return;
     setSaving(true);
@@ -193,56 +212,59 @@ export default function Metals({
       >
         <label>
           Metal
-          <select
-            aria-label="Metal"
+          <SelectField
+            label="Metal"
             autoFocus
             value={form.metal}
-            onChange={(e) =>
+            disabled={saving}
+            onValueChange={(metal) =>
               setForm((v) => ({
                 ...v,
-                metal: e.target.value as "gold" | "silver",
-                purity: e.target.value === "gold" ? "24K" : "999",
+                metal,
+                purity: metal === "gold" ? "24K" : "999",
               }))
             }
-          >
-            <option value="gold">Gold</option>
-            <option value="silver">Silver</option>
-          </select>
+            options={[
+              {
+                value: "gold",
+                label: "Gold",
+                icon: <Gem size={16} />,
+                tone: "gold",
+              },
+              {
+                value: "silver",
+                label: "Silver",
+                icon: <Gem size={16} />,
+                tone: "silver",
+              },
+            ]}
+          />
         </label>
         <label>
           Product
-          <select
-            aria-label="Product"
+          <SelectField
+            label="Product"
             value={form.product}
-            onChange={(e) =>
-              setForm((v) => ({
-                ...v,
-                product: e.target.value as "bar" | "coin",
-              }))
-            }
-          >
-            <option value="bar">Bar</option>
-            <option value="coin">Coin</option>
-          </select>
+            disabled={saving}
+            onValueChange={(product) => setForm((v) => ({ ...v, product }))}
+            options={[
+              { value: "bar", label: "Bar", icon: <Layers3 size={16} /> },
+              { value: "coin", label: "Coin", icon: <Circle size={16} /> },
+            ]}
+          />
         </label>
         <label>
           Purity
-          <select
-            aria-label="Purity"
+          <SelectField
+            label="Purity"
             value={form.purity}
-            onChange={(e) =>
-              setForm((v) => ({
-                ...v,
-                purity: e.target.value as DraftInput["purity"],
-              }))
-            }
-          >
-            {(form.metal === "gold" ? ["24K", "22K"] : ["999", "925"]).map(
-              (p) => (
-                <option key={p}>{p}</option>
-              ),
-            )}
-          </select>
+            disabled={saving}
+            onValueChange={(purity) => setForm((v) => ({ ...v, purity }))}
+            options={(form.metal === "gold"
+              ? (["24K", "22K"] as const)
+              : (["999", "925"] as const)
+            ).map((purity) => ({ value: purity, label: purity }))}
+          />
         </label>
         <label>
           Weight (g)
@@ -309,13 +331,14 @@ export default function Metals({
     <>
       <div className="page-heading">
         <div>
-          <div className="eyebrow">
-            <span className="mini-line" />
-            PRECIOUS METALS / API PLAYGROUND
+          <div className="metals-title-row">
+            <h1>
+              Metals <span>collection.</span>
+            </h1>
+            <span className="title-context">
+              PRECIOUS METALS / API PLAYGROUND
+            </span>
           </div>
-          <h1>
-            Metals <span>collection.</span>
-          </h1>
           <p className="subtitle">
             Draft collection <span className="separator">/</span> No purchases
             or payments
@@ -415,30 +438,61 @@ export default function Metals({
           </label>
           <label className="select-control">
             Traffic
-            <select
+            <SelectField
+              label="Traffic"
               value={config.traffic}
-              onChange={(e) =>
-                change("traffic", e.target.value as Faults["traffic"])
-              }
-            >
-              {["off", "low", "medium", "high"].map((t) => (
-                <option value={t} key={t}>
-                  {t[0].toUpperCase() + t.slice(1)}
-                </option>
-              ))}
-            </select>
+              onValueChange={(value) => change("traffic", value)}
+              options={[
+                {
+                  value: "off",
+                  label: "Off",
+                  description: "No generated requests",
+                  icon: <ActivityIcon size={16} />,
+                },
+                {
+                  value: "low",
+                  label: "Low",
+                  description: "5-second interval",
+                  icon: <ActivityIcon size={16} />,
+                },
+                {
+                  value: "medium",
+                  label: "Medium",
+                  description: "1-second interval",
+                  icon: <ActivityIcon size={16} />,
+                },
+                {
+                  value: "high",
+                  label: "High",
+                  description: "250ms interval",
+                  icon: <ActivityIcon size={16} />,
+                },
+              ]}
+            />
           </label>
           <label className="select-control">
             Local release
-            <select
+            <SelectField
+              label="Local release"
               value={config.release}
-              onChange={(e) =>
-                change("release", e.target.value as Faults["release"])
-              }
-            >
-              <option value="v1.0.0">v1.0.0 · healthy</option>
-              <option value="v1.1.0-faulty">v1.1.0 · faulty</option>
-            </select>
+              onValueChange={(value) => change("release", value)}
+              options={[
+                {
+                  value: "v1.0.0",
+                  label: "v1.0.0",
+                  description: "Healthy release",
+                  icon: <GitBranch size={16} />,
+                  tone: "green",
+                },
+                {
+                  value: "v1.1.0-faulty",
+                  label: "v1.1.0",
+                  description: "Draft validation regression",
+                  icon: <GitBranch size={16} />,
+                  tone: "amber",
+                },
+              ]}
+            />
           </label>
           <div className="ci-control">
             <span>GitHub Actions</span>
@@ -451,16 +505,9 @@ export default function Metals({
                   : "Trigger the dedicated failing workflow"
               }
               onClick={() => {
-                if (
-                  window.confirm("Run the intentional-failure GitHub workflow?")
-                )
-                  void api("/api/github/dispatch", { method: "POST" })
-                    .then(() =>
-                      onError(
-                        "Workflow dispatched. Inspect it in IncidentVoice.",
-                      ),
-                    )
-                    .catch((e) => onError(e.message));
+                setDispatchError("");
+                setDispatchSuccess(false);
+                setCiOpen(true);
               }}
             >
               <GitBranch size={14} />
@@ -708,14 +755,85 @@ export default function Metals({
         )}
       </section>
       <Modal
+        open={ciOpen}
+        onClose={() => setCiOpen(false)}
+        busy={dispatching}
+        title={dispatchSuccess ? "Workflow requested" : "Run failing CI?"}
+        icon={<GitBranch size={23} />}
+        description={
+          dispatchSuccess
+            ? "GitHub accepted the request. The run may take a moment to appear."
+            : "Starts the intentional-failure workflow. Your running application stays unchanged."
+        }
+      >
+        <div className="workflow-summary">
+          <span className="workflow-summary-icon">
+            <GitBranch size={20} />
+          </span>
+          <div>
+            <strong>{health?.repository}</strong>
+            <span>
+              IncidentVoice checks <span aria-hidden="true">·</span> main
+            </span>
+          </div>
+          <span
+            className={`workflow-state ${dispatchSuccess ? "is-success" : ""}`}
+          >
+            {dispatchSuccess ? <Check size={14} /> : <Circle size={12} />}{" "}
+            {dispatchSuccess ? "Requested" : "Manual run"}
+          </span>
+        </div>
+        {dispatchError && (
+          <div className="inline-error" role="alert">
+            <TriangleAlert size={16} />
+            {dispatchError}
+          </div>
+        )}
+        <div className="modal-actions">
+          {dispatchSuccess ? (
+            <>
+              <Button variant="secondary" onClick={() => setCiOpen(false)}>
+                Done
+              </Button>
+              <a
+                className="button"
+                href={`https://github.com/${health?.repository}/actions`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                View runs
+                <ArrowUpRight size={15} />
+              </a>
+            </>
+          ) : (
+            <>
+              <Button
+                variant="secondary"
+                disabled={dispatching}
+                onClick={() => setCiOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                busy={dispatching}
+                onClick={() => void dispatchWorkflow()}
+              >
+                <GitBranch size={15} />
+                {dispatchError ? "Retry workflow" : "Run workflow"}
+              </Button>
+            </>
+          )}
+        </div>
+      </Modal>
+      <Modal
         open={!!deleting}
         onClose={() => !saving && setDeleting(null)}
         title="Delete draft?"
+        icon={<Trash2 size={23} />}
+        tone="warning"
+        busy={saving}
+        description={`Remove this ${deleting?.weight || ""} g ${deleting?.metal || ""} ${deleting?.product || ""} from your collection?`}
       >
-        <p className="supporting">
-          Remove this {deleting?.weight} g {deleting?.metal} {deleting?.product}{" "}
-          from your collection?
-        </p>
         <div className="modal-actions">
           <Button
             variant="secondary"

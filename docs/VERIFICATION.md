@@ -27,3 +27,11 @@ Ignored runtime screenshots: `runtime/metals-desktop.png`, `runtime/metals-mobil
 - Physical microphone quality and natural interruption behavior need a human voice session. Local synthesized-audio round-trip does not establish those properties.
 
 This is a localhost single-user lab with production-oriented code boundaries. It is not a public production deployment.
+
+## UI controls update — 29 November 2026
+
+- 12 desktop/mobile browser checks passed after replacing the native option menus with styled accessible menus.
+- Checked keyboard selection, Escape handling, focus restoration, dependent gold/silver purity values, inline CRUD, reduced motion, and dark-theme popup placement.
+- GitHub confirmation tests intercepted dispatch requests; no live GitHub workflow was triggered by these tests. Opening and cancelling sent no request; confirming sent one request and showed the in-app result.
+- Removed the topbar Local Lab badge and sidebar Connections item. Moved the metals context label into the title row.
+- Refreshed the README screenshots from the actual running apps.

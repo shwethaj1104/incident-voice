@@ -777,6 +777,8 @@ export default function Incident({
         open={!!confirm}
         onClose={() => !busy && setConfirm(null)}
         title="Approve local recovery"
+        icon={<ShieldCheck size={23} />}
+        busy={busy}
       >
         <p className="supporting">
           {actionLabel(

@@ -13,3 +13,9 @@ Original composition; no borrowed artwork or full layout replication. Material b
 ## Motion and interaction
 
 Short control feedback, entering conversation messages, animated topology edges when traffic exists, and microphone input waveform driven by measured amplitude. Thinking has a distinct animation; no invented audio waveform while idle. Reduced-motion disables loops and transitions. Modal focus management comes from Radix; every icon action has a label. Inline draft edits retain failed input; status and errors include words, not color alone. Mobile stacks the investigation workspace and keeps tables horizontally scrollable.
+
+## Application controls
+
+Visible select menus are custom Radix Select popovers with shared surface tokens, icons, checked rows, collision-aware positioning, keyboard navigation and typeahead. The library's visually hidden form bridge is not a visible native picker. Confirmations use shared Radix dialogs with focus restoration, disabled dismissal while an action is pending, and inline outcome/error states. Browser confirm/alert/prompt APIs are not used.
+
+The metals context label appears once beside the page title. The shared topbar omits the Local Lab badge and the sidebar omits Connections; settings remain available through the topbar icon.

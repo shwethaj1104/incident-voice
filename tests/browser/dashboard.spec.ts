@@ -50,8 +50,11 @@ test("inline CRUD retains failed inputs and recovers", async ({
     .filter({ hasText: createdId!.slice(0, 8).toUpperCase() });
   await expect(row.getByText("51 g", { exact: true })).toBeVisible();
   await row.getByRole("button", { name: "Edit gold purity" }).click();
-  await page.getByLabel("Metal", { exact: true }).selectOption("silver");
-  await expect(page.getByLabel("Purity", { exact: true })).toHaveValue("999");
+  await page.getByRole("combobox", { name: "Metal", exact: true }).click();
+  await page.getByRole("option", { name: "Silver", exact: true }).click();
+  await expect(
+    page.getByRole("combobox", { name: "Purity", exact: true }),
+  ).toHaveText("999");
   await page.getByRole("button", { name: "Save draft", exact: true }).click();
   const updatedRow = page
     .getByRole("row")
@@ -79,7 +82,9 @@ test("controls, theme and reduced motion work without overflow", async ({
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   expect(
     await page.evaluate(
-      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      () =>
+        document.documentElement.scrollWidth <=
+        document.documentElement.clientWidth,
     ),
   ).toBe(true);
   await page.screenshot({
